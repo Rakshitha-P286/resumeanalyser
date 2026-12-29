@@ -8,3 +8,4 @@ neo4j
 plotly
 networkx
 scipy
+python-dotenv
