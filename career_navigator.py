@@ -1,4 +1,3 @@
-
 import os
 
 from dotenv import load_dotenv
@@ -6,9 +5,30 @@ from neo4j import GraphDatabase
 
 load_dotenv()
 
-NEO4J_URI = os.getenv("NEO4J_URI")
-NEO4J_USERNAME = os.getenv("NEO4J_USERNAME")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
+
+def _get_config_value(name):
+    """Read a setting from environment variables or Streamlit Cloud secrets.
+
+    Environment variables take precedence so local .env development continues
+    to work. Streamlit secrets are used as a fallback when deployed to Streamlit
+    Community Cloud.
+    """
+    value = os.getenv(name)
+    if value:
+        return value
+
+    try:
+        import streamlit as st
+
+        return st.secrets.get(name)
+    except Exception:
+        # Streamlit may not be available or configured outside the hosted app.
+        return None
+
+
+NEO4J_URI = _get_config_value("NEO4J_URI")
+NEO4J_USERNAME = _get_config_value("NEO4J_USERNAME")
+NEO4J_PASSWORD = _get_config_value("NEO4J_PASSWORD")
 
 
 def get_driver():
@@ -16,7 +36,9 @@ def get_driver():
 
     if not all([NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD]):
         raise ValueError(
-            "Neo4j credentials are missing. Check your .env file."
+            "Neo4j credentials are missing. Add NEO4J_URI, "
+            "NEO4J_USERNAME, and NEO4J_PASSWORD to your .env file "
+            "or Streamlit Cloud secrets."
         )
 
     driver = GraphDatabase.driver(
@@ -104,6 +126,7 @@ if __name__ == "__main__":
 
     except Exception as error:
         print(f"ERROR: {error}")
+
 
 def get_career_graph():
     """Fetch career nodes, skill nodes, and their relationships."""
