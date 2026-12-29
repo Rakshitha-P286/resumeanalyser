@@ -1,9 +1,15 @@
 .env
-__pycache__/.env
 .env.*
 !.env.example
-venv/
-.venv/
+
+# Python
 __pycache__/
 *.py[cod]
+venv/
+.venv/
+
+# Streamlit secrets
 .streamlit/secrets.toml
+
+# Dependencies and generated files
+node_modules/
